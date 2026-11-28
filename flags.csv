@@ -1,0 +1,16 @@
+station_id,channel,start_utc,end_utc,issue,action,note
+S01,all,2025-03-01 00:00,2025-04-11 23:50,verified_clean_baseline,keep,"All 6048 records complete, monotonic, within high-elevation physical bounds (683.5-730.1 hPa), and GPS-aligned (0.007 km); clean baseline reference."
+S02,pressure_hpa,2025-03-21 17:20,2025-04-11 23:50,barometer_step_bias,correct,Apply fixed -6.7 hPa correction starting at 2025-03-21 17:20 UTC after uncalibrated barometer swap (verified +6.80 hPa neighbor step; estimation uncertainty +/-0.35 hPa).
+S03,temp_c,2025-03-05 14:20,2025-03-05 14:20,sensor_rail_spike,exclude,Isolated -40.0 C hardware rail spike surrounded by -3.5 C and -3.1 C readings.
+S03,temp_c,2025-03-12 03:40,2025-03-12 03:40,sensor_rail_spike,exclude,Isolated 85.0 C hardware rail spike surrounded by 7.3 C and 6.0 C readings.
+S03,temp_c,2025-03-18 06:00,2025-03-21 14:00,sensor_flatline_freeze,exclude,"Temperature sensor frozen at 6.5 C for 481 intervals (80.0 h) while GHI, RH, and neighboring stations varied normally."
+S03,temp_c,2025-04-02 22:10,2025-04-02 22:10,sensor_rail_spike,exclude,Isolated -40.0 C hardware rail spike surrounded by 8.6 C and 8.6 C readings.
+S03,temp_c,2025-04-08 09:50,2025-04-08 09:50,sensor_rail_spike,exclude,Isolated 85.0 C hardware rail spike surrounded by 0.7 C and 0.7 C readings.
+S04,rain_mm,2025-03-29 00:00,2025-04-02 16:00,clogged_rain_funnel,exclude,"Funnel clogged by leaves/bird nest, recording false 0.0 mm during Mar 29-30 regional storm (neighbors recorded 25.0-34.6 mm)."
+S04,rain_mm,2025-04-02 16:10,2025-04-02 16:30,trapped_water_drainage_burst,exclude,"33.4 mm cumulative dump across three 10-min intervals (11.0, 11.2, 11.2 mm; single-interval max 11.2 mm) right after 16:00 UTC cleaning under sunny skies (RH <= 32%, GHI >= 644 W/m2, 0.0 mm at neighbors)."
+S05,metadata,2025-03-01 00:00,2025-04-11 23:50,transposed_latitude_metadata,correct,"Replace stations.csv lat 39.57 with median NMEA GPS coordinates 39.753950, -104.895690 (20.454 km transposition offset)."
+S05,rh_pct,2025-03-07 19:10,2025-03-11 00:00,humidity_sensor_saturation,exclude,Continuous saturation lock at 100.0-105.0% for 462 intervals (77.0 h) through sunny afternoons (GHI up to 832 W/m2); 13 earlier intermittent >100% readings on Mar 7 12:10-18:50 kept separate.
+S06,all,2025-03-24 10:10,2025-04-11 17:50,logger_clock_minus_6h,correct,Add +6 hours (+360 min) to timestamps starting at row index 3409 / CSV line 3411 (post-reboot 2025-03-24 10:10); leave pre-reboot 10:10-16:00 rows (lines 3375-3410) unchanged.
+S07,wind_kmh,2025-03-26 15:40,2025-04-11 23:50,uncalibrated_anemometer_swap,exclude,Different-brand spare anemometer installed on same port at 2025-03-26 15:40 UTC reads ~24.9% of expected wind speed (~4.0x low); exclude until hardware K-factor is calibrated.
+S08,all,2025-03-16 14:00,2025-03-18 01:30,missing_sim_telemetry,exclude,214 consecutive 10-min intervals (35.67 h) missing between CSV lines 2245 and 2246 due to cellular SIM outage; do not fabricate or interpolate.
+S08,all,2025-04-05 00:00,2025-04-05 23:50,duplicate_day_export,correct,Deduplicate by removing the 144 byte-identical appended rows (CSV lines 5836-5979) replaying 2025-04-05 after 2025-04-11 23:50.
