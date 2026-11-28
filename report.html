@@ -6,13 +6,13 @@
 <style>
   @page {
     size: A4 portrait;
-    margin: 10mm 11mm;
+    margin: 8mm 10mm;
   }
   * { box-sizing: border-box; }
   body {
     font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    font-size: 8.4pt;
-    line-height: 1.32;
+    font-size: 7.9pt;
+    line-height: 1.24;
     color: #1e293b;
     margin: 0;
     padding: 0;
@@ -20,7 +20,7 @@
   }
   .page {
     width: 100%;
-    max-width: 188mm;
+    max-width: 190mm;
     margin: 0 auto;
   }
   .page-break {
@@ -28,69 +28,73 @@
     break-before: page;
   }
   header {
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 5px;
-    margin-bottom: 8px;
+    border-bottom: 1.5px solid #0f172a;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
   }
   header h1 {
-    font-size: 13.5pt;
+    font-size: 12pt;
     margin: 0;
     color: #0f172a;
     letter-spacing: -0.2px;
   }
   header .sub {
-    font-size: 7.8pt;
+    font-size: 7.3pt;
     color: #475569;
-    margin-top: 2px;
+    margin-top: 1px;
   }
   header .meta-box {
     text-align: right;
-    font-size: 7.6pt;
+    font-size: 7.1pt;
     color: #334155;
+    line-height: 1.2;
   }
   h2 {
-    font-size: 9.8pt;
+    font-size: 8.9pt;
     color: #0f172a;
     border-left: 3px solid #2563eb;
-    padding-left: 6px;
-    margin: 8px 0 4px 0;
+    padding-left: 5px;
+    margin: 5px 0 3px 0;
     text-transform: uppercase;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.25px;
   }
-  p { margin: 0 0 5px 0; }
+  p { margin: 0 0 4px 0; }
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-bottom: 7px;
+    gap: 5px;
+    margin-bottom: 5px;
   }
   .kpi {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    padding: 5px 7px;
+    border-radius: 3px;
+    padding: 3px 6px;
   }
   .kpi .val {
-    font-size: 11pt;
+    font-size: 9.8pt;
     font-weight: 700;
     color: #0f172a;
+    line-height: 1.15;
   }
   .kpi .lbl {
-    font-size: 7.2pt;
+    font-size: 6.8pt;
     color: #475569;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 6px;
-    font-size: 7.5pt;
+    margin-bottom: 4px;
+    font-size: 7.0pt;
+    line-height: 1.18;
+    page-break-inside: avoid;
   }
   th, td {
     border: 1px solid #cbd5e1;
-    padding: 3px 4px;
+    padding: 2px 3.5px;
     text-align: left;
     vertical-align: top;
   }
@@ -100,47 +104,49 @@
     color: #0f172a;
   }
   td.num, th.num { text-align: right; }
-  td.mono { font-family: Consolas, monospace; font-size: 7.1pt; white-space: nowrap; }
-  code { font-family: Consolas, monospace; font-size: 7.2pt; }
+  td.mono { font-family: Consolas, monospace; font-size: 6.7pt; white-space: nowrap; }
+  code { font-family: Consolas, monospace; font-size: 6.9pt; }
   .badge {
     display: inline-block;
-    padding: 1px 4px;
-    border-radius: 3px;
+    padding: 0.5px 3.5px;
+    border-radius: 2.5px;
     font-weight: 600;
-    font-size: 6.9pt;
+    font-size: 6.5pt;
     text-transform: uppercase;
   }
   .badge-keep { background: #dcfce7; color: #166534; }
   .badge-corr { background: #dbeafe; color: #1e40af; }
   .badge-excl { background: #fee2e2; color: #991b1b; }
   ul.tight {
-    margin: 0 0 5px 0;
-    padding-left: 15px;
+    margin: 0 0 4px 0;
+    padding-left: 14px;
   }
   ul.tight li {
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
   .two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
+    margin-bottom: 4px;
+    page-break-inside: avoid;
   }
   .box {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    padding: 6px 8px;
+    border-radius: 3px;
+    padding: 4px 6px;
   }
   .box h3 {
-    margin: 0 0 3px 0;
-    font-size: 8.4pt;
+    margin: 0 0 2px 0;
+    font-size: 7.9pt;
     color: #0f172a;
   }
   footer {
-    margin-top: 6px;
-    padding-top: 4px;
+    margin-top: 4px;
+    padding-top: 3px;
     border-top: 1px solid #cbd5e1;
-    font-size: 7pt;
+    font-size: 6.7pt;
     color: #64748b;
     display: flex;
     justify-content: space-between;

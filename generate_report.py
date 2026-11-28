@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """
 generate_report.py
-Generates the final 2-page A4 Network Health Report (report.html, plus report.pdf if Edge/Chrome is available)
+Generates the final 2-page A4 Network Health Report (report.html and report.pdf)
 directly from verified flags.csv, stations.csv, data/*.csv, and gps/*.nmea (strictly read-only on inputs).
 """
 
 import csv
 import html
 import math
+import re
 import shutil
 import statistics
 import subprocess
+import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -163,7 +165,6 @@ def compute_metrics(pack_root):
     for fl in flags:
         flags_by_sid[fl["station_id"]].append(fl)
 
-    # Apply cleaning rules in memory to measure post-audit reliability
     cleaned = {}
     for sid in STATIONS:
         rows = [dict(r) for r in raw_data[sid]]
@@ -196,7 +197,6 @@ def compute_metrics(pack_root):
                         r[ch] = round(r[ch] + S02_FIXED_OFFSET_HPA, 2)
         cleaned[sid] = rows
 
-    # Compute S02 residual offset post-clean
     s03_map = {r["dt"]: r for r in cleaned["S03"]}
     s05_map = {r["dt"]: r for r in cleaned["S05"]}
     pre_d, post_d = [], []
@@ -208,14 +208,12 @@ def compute_metrics(pack_root):
             (pre_d if dt < S02_STEP_START else post_d).append(d)
     s02_residual = abs(statistics.median(post_d) - statistics.median(pre_d))
 
-    # Build per-station reliability summary
     station_stats = []
     channels = ["temp_c", "rh_pct", "pressure_hpa", "wind_kmh", "wind_dir_deg", "rain_mm", "ghi_wm2"]
     for sid in STATIONS:
         c_rows = cleaned[sid]
         raw_cnt = len(raw_data[sid])
         post_rows = len(c_rows)
-        # Valid channel-observations out of 6048 * 7 = 42,336 expected slots
         valid_cells = sum(1 for r in c_rows for ch in channels if r[ch] is not None)
         pct_usable = 100.0 * valid_cells / (EXPECTED_SLOTS * len(channels))
         dist_km = haversine_km(meta[sid]["lat"], meta[sid]["lon"], gps_data[sid]["med_lat"], gps_data[sid]["med_lon"])
@@ -286,13 +284,13 @@ def build_html(metrics):
 <style>
   @page {{
     size: A4 portrait;
-    margin: 10mm 11mm;
+    margin: 8mm 10mm;
   }}
   * {{ box-sizing: border-box; }}
   body {{
     font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    font-size: 8.4pt;
-    line-height: 1.32;
+    font-size: 7.9pt;
+    line-height: 1.24;
     color: #1e293b;
     margin: 0;
     padding: 0;
@@ -300,7 +298,7 @@ def build_html(metrics):
   }}
   .page {{
     width: 100%;
-    max-width: 188mm;
+    max-width: 190mm;
     margin: 0 auto;
   }}
   .page-break {{
@@ -308,69 +306,73 @@ def build_html(metrics):
     break-before: page;
   }}
   header {{
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 5px;
-    margin-bottom: 8px;
+    border-bottom: 1.5px solid #0f172a;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
   }}
   header h1 {{
-    font-size: 13.5pt;
+    font-size: 12pt;
     margin: 0;
     color: #0f172a;
     letter-spacing: -0.2px;
   }}
   header .sub {{
-    font-size: 7.8pt;
+    font-size: 7.3pt;
     color: #475569;
-    margin-top: 2px;
+    margin-top: 1px;
   }}
   header .meta-box {{
     text-align: right;
-    font-size: 7.6pt;
+    font-size: 7.1pt;
     color: #334155;
+    line-height: 1.2;
   }}
   h2 {{
-    font-size: 9.8pt;
+    font-size: 8.9pt;
     color: #0f172a;
     border-left: 3px solid #2563eb;
-    padding-left: 6px;
-    margin: 8px 0 4px 0;
+    padding-left: 5px;
+    margin: 5px 0 3px 0;
     text-transform: uppercase;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.25px;
   }}
-  p {{ margin: 0 0 5px 0; }}
+  p {{ margin: 0 0 4px 0; }}
   .kpi-grid {{
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-bottom: 7px;
+    gap: 5px;
+    margin-bottom: 5px;
   }}
   .kpi {{
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    padding: 5px 7px;
+    border-radius: 3px;
+    padding: 3px 6px;
   }}
   .kpi .val {{
-    font-size: 11pt;
+    font-size: 9.8pt;
     font-weight: 700;
     color: #0f172a;
+    line-height: 1.15;
   }}
   .kpi .lbl {{
-    font-size: 7.2pt;
+    font-size: 6.8pt;
     color: #475569;
   }}
   table {{
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 6px;
-    font-size: 7.5pt;
+    margin-bottom: 4px;
+    font-size: 7.0pt;
+    line-height: 1.18;
+    page-break-inside: avoid;
   }}
   th, td {{
     border: 1px solid #cbd5e1;
-    padding: 3px 4px;
+    padding: 2px 3.5px;
     text-align: left;
     vertical-align: top;
   }}
@@ -380,47 +382,49 @@ def build_html(metrics):
     color: #0f172a;
   }}
   td.num, th.num {{ text-align: right; }}
-  td.mono {{ font-family: Consolas, monospace; font-size: 7.1pt; white-space: nowrap; }}
-  code {{ font-family: Consolas, monospace; font-size: 7.2pt; }}
+  td.mono {{ font-family: Consolas, monospace; font-size: 6.7pt; white-space: nowrap; }}
+  code {{ font-family: Consolas, monospace; font-size: 6.9pt; }}
   .badge {{
     display: inline-block;
-    padding: 1px 4px;
-    border-radius: 3px;
+    padding: 0.5px 3.5px;
+    border-radius: 2.5px;
     font-weight: 600;
-    font-size: 6.9pt;
+    font-size: 6.5pt;
     text-transform: uppercase;
   }}
   .badge-keep {{ background: #dcfce7; color: #166534; }}
   .badge-corr {{ background: #dbeafe; color: #1e40af; }}
   .badge-excl {{ background: #fee2e2; color: #991b1b; }}
   ul.tight {{
-    margin: 0 0 5px 0;
-    padding-left: 15px;
+    margin: 0 0 4px 0;
+    padding-left: 14px;
   }}
   ul.tight li {{
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }}
   .two-col {{
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
+    margin-bottom: 4px;
+    page-break-inside: avoid;
   }}
   .box {{
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    padding: 6px 8px;
+    border-radius: 3px;
+    padding: 4px 6px;
   }}
   .box h3 {{
-    margin: 0 0 3px 0;
-    font-size: 8.4pt;
+    margin: 0 0 2px 0;
+    font-size: 7.9pt;
     color: #0f172a;
   }}
   footer {{
-    margin-top: 6px;
-    padding-top: 4px;
+    margin-top: 4px;
+    padding-top: 3px;
     border-top: 1px solid #cbd5e1;
-    font-size: 7pt;
+    font-size: 6.7pt;
     color: #64748b;
     display: flex;
     justify-content: space-between;
@@ -600,8 +604,14 @@ def build_html(metrics):
 """
 
 
+def count_pdf_pages(pdf_path):
+    """Count /Type /Page objects inside the exported PDF."""
+    data = pdf_path.read_bytes()
+    return len(re.findall(rb"/Type\s*/Page(?!s)\b", data))
+
+
 def try_render_pdf(html_path, pdf_path):
-    """Attempt headless Edge or Chrome PDF export if available on Windows."""
+    """Export A4 PDF via headless Edge or Chrome if available on Windows."""
     candidates = [
         shutil.which("msedge"),
         shutil.which("chrome"),
@@ -636,9 +646,13 @@ def main():
     print(f"SUCCESS: Generated {html_path}")
 
     if try_render_pdf(html_path, pdf_path):
-        print(f"SUCCESS: Exported 2-page A4 PDF to {pdf_path}")
+        pages = count_pdf_pages(pdf_path)
+        print(f"SUCCESS: Exported A4 PDF to {pdf_path} (detected page count = {pages})")
+        if pages > 2:
+            print(f"ERROR: report.pdf has {pages} pages (exceeds maximum 2 A4 pages).", file=sys.stderr)
+            sys.exit(1)
     else:
-        print("INFO: Headless Edge/Chrome not detected; open report.html in your browser and press Ctrl+P -> Save as PDF (A4, Default margins).")
+        print("INFO: Headless Edge/Chrome not detected; open report.html in your browser and press Ctrl+P -> Save as PDF (A4, Default margins, no headers/footers).")
 
 
 if __name__ == "__main__":
